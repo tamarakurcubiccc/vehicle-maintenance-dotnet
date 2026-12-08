@@ -167,6 +167,28 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.ServiceItem", b =>
+                {
+                    b.Property<int>("ServiceRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PartCode")
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("ServiceRecordId", "PartCode");
+
+                    b.HasIndex("PartCode");
+
+                    b.ToTable("ServiceItems");
+                });
+
             modelBuilder.Entity("Domain.ServiceRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -263,6 +285,25 @@ namespace Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.ServiceItem", b =>
+                {
+                    b.HasOne("Domain.Part", "Part")
+                        .WithMany()
+                        .HasForeignKey("PartCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.ServiceRecord", "ServiceRecord")
+                        .WithMany("Items")
+                        .HasForeignKey("ServiceRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Part");
+
+                    b.Navigation("ServiceRecord");
+                });
+
             modelBuilder.Entity("Domain.ServiceRecord", b =>
                 {
                     b.HasOne("Domain.Mechanic", "Mechanic")
@@ -285,6 +326,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Mechanic", b =>
                 {
                     b.Navigation("ServiceRecords");
+                });
+
+            modelBuilder.Entity("Domain.ServiceRecord", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Domain.Vehicle", b =>

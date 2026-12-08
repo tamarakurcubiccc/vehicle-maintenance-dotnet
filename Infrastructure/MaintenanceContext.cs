@@ -10,6 +10,8 @@ namespace Infrastructure
         public DbSet<Mechanic> Mechanics { get; set; }
         public DbSet<ServiceRecord> ServiceRecords { get; set; }
 
+        public DbSet<ServiceItem> ServiceItems { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(@"Data Source=(localdb)\mssqllocaldb; Initial Catalog=VehicleMaintenance; Integrated Security=True;")
@@ -51,6 +53,28 @@ namespace Infrastructure
                 .WithMany(m => m.ServiceRecords)
                 .HasForeignKey(s => s.MechanicId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+
+            // ServiceItem (M:N between ServiceRecord and Part, with payload)
+            modelBuilder.Entity<ServiceRecord>()
+                .HasMany(s => s.Parts)
+                .WithMany()
+                .UsingEntity<ServiceItem>(mb =>
+                {
+                    mb.HasKey(si => new { si.ServiceRecordId, si.PartCode });
+
+                    mb.HasOne(si => si.ServiceRecord)
+                        .WithMany(s => s.Items)
+                        .HasForeignKey(si => si.ServiceRecordId)
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    mb.HasOne(si => si.Part)
+                        .WithMany()
+                        .HasForeignKey(si => si.PartCode)
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    mb.Property(si => si.UnitPrice).HasPrecision(10, 2);
+                });
 
             // Seed data
             modelBuilder.Entity<Vehicle>().HasData(

@@ -16,5 +16,8 @@ namespace Domain
 
         public int MechanicId { get; set; }
         public Mechanic? Mechanic { get; set; }
+
+        public List<ServiceItem> Items { get; set; } = [];
+        public List<Part> Parts { get; set; } = [];
     }
 }
