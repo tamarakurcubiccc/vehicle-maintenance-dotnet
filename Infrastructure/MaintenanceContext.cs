@@ -1,0 +1,56 @@
+﻿using Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace Infrastructure
+{
+    public class MaintenanceContext : DbContext
+    {
+        public DbSet<Vehicle> Vehicles { get; set; }
+        public DbSet<Part> Parts { get; set; }
+
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder.UseSqlServer(@"Data Source=(localdb)\mssqllocaldb; Initial Catalog=VehicleMaintenance; Integrated Security=True;")
+                .LogTo(Console.WriteLine)
+                .EnableSensitiveDataLogging();
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // Vehicle
+            modelBuilder.Entity<Vehicle>().HasKey(v => v.LicensePlate);
+            modelBuilder.Entity<Vehicle>().Property(v => v.LicensePlate).HasMaxLength(10);
+            modelBuilder.Entity<Vehicle>().Property(v => v.Make).HasMaxLength(50);
+            modelBuilder.Entity<Vehicle>().Property(v => v.Model).HasMaxLength(50);
+
+            // Part
+            modelBuilder.Entity<Part>().HasKey(p => p.Code);
+            modelBuilder.Entity<Part>().Property(p => p.Code).HasMaxLength(20);
+            modelBuilder.Entity<Part>().Property(p => p.Name).HasMaxLength(100);
+            modelBuilder.Entity<Part>().Property(p => p.Price).HasPrecision(10, 2);
+
+            // Seed data
+            modelBuilder.Entity<Vehicle>().HasData(
+                new Vehicle { LicensePlate = "BG123AB", Make = "Volkswagen", Model = "Golf", ManufactureYear = 2018, Mileage = 125000 },
+                new Vehicle { LicensePlate = "NS456CD", Make = "Toyota", Model = "Corolla", ManufactureYear = 2020, Mileage = 68000 },
+                new Vehicle { LicensePlate = "BG789EF", Make = "Skoda", Model = "Octavia", ManufactureYear = 2016, Mileage = 210000 },
+                new Vehicle { LicensePlate = "KG321GH", Make = "Renault", Model = "Clio", ManufactureYear = 2021, Mileage = 41000 }
+            );
+
+            modelBuilder.Entity<Part>().HasData(
+                new Part { Code = "OIL-5W30", Name = "Engine oil 5W-30 (1L)", Price = 12.50m },
+                new Part { Code = "FLT-OIL", Name = "Oil filter", Price = 9.90m },
+                new Part { Code = "FLT-AIR", Name = "Air filter", Price = 14.00m },
+                new Part { Code = "FLT-CAB", Name = "Cabin filter", Price = 11.50m },
+                new Part { Code = "FLT-FUEL", Name = "Fuel filter", Price = 18.00m },
+                new Part { Code = "BRK-PAD-F", Name = "Front brake pads", Price = 45.00m },
+                new Part { Code = "BRK-PAD-R", Name = "Rear brake pads", Price = 38.00m },
+                new Part { Code = "BRK-DSC-F", Name = "Front brake disc", Price = 62.00m },
+                new Part { Code = "SPK-PLG", Name = "Spark plug", Price = 8.50m },
+                new Part { Code = "WPR-BLD", Name = "Wiper blade", Price = 15.00m },
+                new Part { Code = "BAT-60AH", Name = "Battery 60Ah", Price = 95.00m },
+                new Part { Code = "BLT-TIM", Name = "Timing belt kit", Price = 160.00m }
+            );
+        }
+    }
+}
