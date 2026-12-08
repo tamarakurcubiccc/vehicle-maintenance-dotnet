@@ -7,6 +7,8 @@ namespace Infrastructure
     {
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<Part> Parts { get; set; }
+        public DbSet<Mechanic> Mechanics { get; set; }
+        public DbSet<ServiceRecord> ServiceRecords { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -28,6 +30,27 @@ namespace Infrastructure
             modelBuilder.Entity<Part>().Property(p => p.Code).HasMaxLength(20);
             modelBuilder.Entity<Part>().Property(p => p.Name).HasMaxLength(100);
             modelBuilder.Entity<Part>().Property(p => p.Price).HasPrecision(10, 2);
+
+
+            // Mechanic
+            modelBuilder.Entity<Mechanic>().Property(m => m.FirstName).HasMaxLength(50);
+            modelBuilder.Entity<Mechanic>().Property(m => m.LastName).HasMaxLength(50);
+            modelBuilder.Entity<Mechanic>().Property(m => m.Email).HasMaxLength(100);
+
+            // ServiceRecord
+            modelBuilder.Entity<ServiceRecord>().Property(s => s.Description).HasMaxLength(500);
+
+            modelBuilder.Entity<ServiceRecord>()
+                .HasOne(s => s.Vehicle)
+                .WithMany(v => v.ServiceRecords)
+                .HasForeignKey(s => s.VehicleLicensePlate)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ServiceRecord>()
+                .HasOne(s => s.Mechanic)
+                .WithMany(m => m.ServiceRecords)
+                .HasForeignKey(s => s.MechanicId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Seed data
             modelBuilder.Entity<Vehicle>().HasData(
@@ -51,6 +74,12 @@ namespace Infrastructure
                 new Part { Code = "BAT-60AH", Name = "Battery 60Ah", Price = 95.00m },
                 new Part { Code = "BLT-TIM", Name = "Timing belt kit", Price = 160.00m }
             );
+
+            modelBuilder.Entity<Mechanic>().HasData(
+    new Mechanic { Id = 1, FirstName = "Marko", LastName = "Petrovic", Email = "marko.petrovic@example.com" },
+    new Mechanic { Id = 2, FirstName = "Jelena", LastName = "Jovanovic", Email = "jelena.jovanovic@example.com" },
+    new Mechanic { Id = 3, FirstName = "Nikola", LastName = "Ilic", Email = "nikola.ilic@example.com" }
+);
         }
     }
 }

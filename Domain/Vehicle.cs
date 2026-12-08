@@ -11,5 +11,7 @@ namespace Domain
         public string Model { get; set; } = string.Empty;
         public int ManufactureYear { get; set; }
         public int Mileage { get; set; }
+
+        public List<ServiceRecord> ServiceRecords { get; set; } = [];
     }
 }
