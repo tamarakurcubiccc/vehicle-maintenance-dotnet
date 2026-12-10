@@ -1,5 +1,6 @@
 ﻿using Application.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
+using FluentValidation;
 
 namespace RestWebApi.ErrorHandling
 {

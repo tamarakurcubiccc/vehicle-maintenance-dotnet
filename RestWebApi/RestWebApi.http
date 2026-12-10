@@ -1,6 +1,88 @@
 @RestWebApi_HostAddress = http://localhost:5222
 
-GET {{RestWebApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Search all vehicles (200)
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1
 
-###
+### Search by make and min year (200, only matching)
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1?make=toyota&minYear=2019
+
+### Get by license plate (200, ServiceCount = 0, LastServiceDate = null)
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
+
+### Get non-existing vehicle (404)
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
+
+### Create vehicle (201 + Location header)
+POST {{RestWebApi_HostAddress}}/api/vehicles/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG555ZZ",
+  "make": "Ford",
+  "model": "Focus",
+  "manufactureYear": 2019,
+  "mileage": 90000
+}
+
+### Create same vehicle again (400 - already exists)
+POST {{RestWebApi_HostAddress}}/api/vehicles/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG555ZZ",
+  "make": "Ford",
+  "model": "Focus",
+  "manufactureYear": 2019,
+  "mileage": 90000
+}
+
+### Create invalid vehicle (400 - validation errors for Make, ManufactureYear, Mileage)
+POST {{RestWebApi_HostAddress}}/api/vehicles/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG556ZZ",
+  "make": "",
+  "model": "Focus",
+  "manufactureYear": 1900,
+  "mileage": -5
+}
+
+### Update vehicle (204)
+PUT {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+Content-Type: application/json
+
+{
+  "make": "Ford",
+  "model": "Focus ST",
+  "manufactureYear": 2019,
+  "mileage": 95000
+}
+
+### Update with lower mileage (400 - business rule)
+PUT {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+Content-Type: application/json
+
+{
+  "make": "Ford",
+  "model": "Focus ST",
+  "manufactureYear": 2019,
+  "mileage": 1000
+}
+
+### Update non-existing vehicle (404)
+PUT {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
+Content-Type: application/json
+
+{
+  "make": "Ford",
+  "model": "Focus",
+  "manufactureYear": 2019,
+  "mileage": 1000
+}
+
+### Delete vehicle (204)
+DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+
+### Delete non-existing vehicle (404)
+DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ

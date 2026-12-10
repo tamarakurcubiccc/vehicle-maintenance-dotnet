@@ -1,8 +1,19 @@
+using Application.Vehicles.Commands;
+using FluentValidation;
+using Infrastructure;
 using RestWebApi.ErrorHandling;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddDbContext<MaintenanceContext>();
+
+builder.Services.AddMediatR(conf =>
+{
+    conf.RegisterServicesFromAssemblyContaining<CreateVehicleCommand>();
+});
+
+builder.Services.AddValidatorsFromAssemblyContaining<CreateVehicleCommandValidator>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

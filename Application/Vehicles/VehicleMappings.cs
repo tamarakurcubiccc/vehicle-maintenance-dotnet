@@ -15,5 +15,17 @@ namespace Application.Vehicles
                 vehicle.Model,
                 vehicle.ManufactureYear);
         }
+
+        public static Vehicle ToVehicle(this Commands.CreateVehicleCommand command)
+        {
+            return new Vehicle
+            {
+                LicensePlate = command.LicensePlate,
+                Make = command.Make,
+                Model = command.Model,
+                ManufactureYear = command.ManufactureYear,
+                Mileage = command.Mileage
+            };
+        }
     }
 }
