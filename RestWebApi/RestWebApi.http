@@ -1,5 +1,7 @@
 @RestWebApi_HostAddress = http://localhost:5222
 
+ ### ===== VEHICLES =====
+
 ### Search all vehicles (200)
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1
 
@@ -86,3 +88,82 @@ DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
 
 ### Delete non-existing vehicle (404)
 DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+
+
+  ### ===== PARTS =====
+
+### Search all parts (200)
+GET {{RestWebApi_HostAddress}}/api/parts/v1
+
+### Search by name and max price (200, only filters under 15)
+GET {{RestWebApi_HostAddress}}/api/parts/v1?name=filter&maxPrice=15
+
+### Get by code (200)
+GET {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
+
+### Get non-existing part (404)
+GET {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
+
+### Create part (201 + Location header)
+POST {{RestWebApi_HostAddress}}/api/parts/v1
+Content-Type: application/json
+
+{
+  "code": "CLT-KIT",
+  "name": "Clutch kit",
+  "price": 210.00
+}
+
+### Create same part again (400 - already exists)
+POST {{RestWebApi_HostAddress}}/api/parts/v1
+Content-Type: application/json
+
+{
+  "code": "CLT-KIT",
+  "name": "Clutch kit",
+  "price": 210.00
+}
+
+### Create invalid part (400 - validation errors for Name, Price)
+POST {{RestWebApi_HostAddress}}/api/parts/v1
+Content-Type: application/json
+
+{
+  "code": "BAD-1",
+  "name": "",
+  "price": -3
+}
+
+### Create part with too many decimals (400 - Price precision)
+POST {{RestWebApi_HostAddress}}/api/parts/v1
+Content-Type: application/json
+
+{
+  "code": "BAD-2",
+  "name": "Test part",
+  "price": 12.555
+}
+
+### Update part (204)
+PUT {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
+Content-Type: application/json
+
+{
+  "name": "Clutch kit (complete)",
+  "price": 225.50
+}
+
+### Update non-existing part (404)
+PUT {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
+Content-Type: application/json
+
+{
+  "name": "Something",
+  "price": 10
+}
+
+### Delete part (204)
+DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
+
+### Delete non-existing part (404)
+DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
