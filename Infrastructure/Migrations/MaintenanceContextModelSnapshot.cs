@@ -164,6 +164,66 @@ namespace Infrastructure.Migrations
                             Code = "BLT-TIM",
                             Name = "Timing belt kit",
                             Price = 160.00m
+                        },
+                        new
+                        {
+                            Code = "CLT-FLD",
+                            Name = "Coolant (1L)",
+                            Price = 7.50m
+                        },
+                        new
+                        {
+                            Code = "BRK-FLD",
+                            Name = "Brake fluid DOT4 (1L)",
+                            Price = 9.00m
+                        },
+                        new
+                        {
+                            Code = "THR-STAT",
+                            Name = "Thermostat",
+                            Price = 28.00m
+                        },
+                        new
+                        {
+                            Code = "WTR-PMP",
+                            Name = "Water pump",
+                            Price = 85.00m
+                        },
+                        new
+                        {
+                            Code = "BLT-AUX",
+                            Name = "Auxiliary belt",
+                            Price = 24.00m
+                        },
+                        new
+                        {
+                            Code = "BLB-H7",
+                            Name = "Headlight bulb H7",
+                            Price = 6.50m
+                        },
+                        new
+                        {
+                            Code = "SHK-FRT",
+                            Name = "Front shock absorber",
+                            Price = 70.00m
+                        },
+                        new
+                        {
+                            Code = "ARM-CTL",
+                            Name = "Control arm",
+                            Price = 55.00m
+                        },
+                        new
+                        {
+                            Code = "BRG-WHL",
+                            Name = "Wheel bearing",
+                            Price = 42.00m
+                        },
+                        new
+                        {
+                            Code = "SNS-O2",
+                            Name = "Oxygen sensor",
+                            Price = 65.00m
                         });
                 });
 

@@ -96,7 +96,17 @@ namespace Infrastructure
                 new Part { Code = "SPK-PLG", Name = "Spark plug", Price = 8.50m },
                 new Part { Code = "WPR-BLD", Name = "Wiper blade", Price = 15.00m },
                 new Part { Code = "BAT-60AH", Name = "Battery 60Ah", Price = 95.00m },
-                new Part { Code = "BLT-TIM", Name = "Timing belt kit", Price = 160.00m }
+                new Part { Code = "BLT-TIM", Name = "Timing belt kit", Price = 160.00m},
+                new Part { Code = "CLT-FLD", Name = "Coolant (1L)", Price = 7.50m },
+                new Part { Code = "BRK-FLD", Name = "Brake fluid DOT4 (1L)", Price = 9.00m },
+                new Part { Code = "THR-STAT", Name = "Thermostat", Price = 28.00m },
+                new Part { Code = "WTR-PMP", Name = "Water pump", Price = 85.00m },
+                new Part { Code = "BLT-AUX", Name = "Auxiliary belt", Price = 24.00m },
+                new Part { Code = "BLB-H7", Name = "Headlight bulb H7", Price = 6.50m },
+                new Part { Code = "SHK-FRT", Name = "Front shock absorber", Price = 70.00m },
+                new Part { Code = "ARM-CTL", Name = "Control arm", Price = 55.00m },
+                new Part { Code = "BRG-WHL", Name = "Wheel bearing", Price = 42.00m },
+                new Part { Code = "SNS-O2", Name = "Oxygen sensor", Price = 65.00m }
             );
 
             modelBuilder.Entity<Mechanic>().HasData(
