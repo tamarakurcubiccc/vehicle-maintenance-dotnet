@@ -1,6 +1,40 @@
+using SupplierApi;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<PriceCatalog>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.UseStatusCodePages();
+
+// POST /prices  – prices for many parts in one call
+app.MapPost("/prices", (PriceRequest request, PriceCatalog catalog) =>
+{
+    if (request.Codes == null || request.Codes.Count == 0)
+    {
+        return Results.Problem(
+            title: "Invalid request",
+            detail: "At least one part code is required.",
+            statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    var result = catalog.GetMany(request.Codes);
+    return Results.Ok(result);
+});
+
+// GET /prices/{code}  – price for one part
+app.MapGet("/prices/{code}", (string code, PriceCatalog catalog) =>
+{
+    var price = catalog.Get(code);
+    if (price == null)
+    {
+        return Results.NotFound();
+    }
+    return Results.Ok(price);
+});
 
 app.Run();
+
+public record PriceRequest(List<string> Codes);

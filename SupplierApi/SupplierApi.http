@@ -1,0 +1,23 @@
+@SupplierApi_HostAddress = http://localhost:5079
+
+### Prices for many parts (200, 3 parts; NOPE-1 is skipped)
+POST {{SupplierApi_HostAddress}}/prices
+Content-Type: application/json
+
+{
+  "codes": ["OIL-5W30", "flt-oil", "BRK-DSC-F", "NOPE-1"]
+}
+
+### Empty list (400)
+POST {{SupplierApi_HostAddress}}/prices
+Content-Type: application/json
+
+{
+  "codes": []
+}
+
+### Price for one part (200)
+GET {{SupplierApi_HostAddress}}/prices/FLT-OIL
+
+### Unknown part (404)
+GET {{SupplierApi_HostAddress}}/prices/NOPE-1
