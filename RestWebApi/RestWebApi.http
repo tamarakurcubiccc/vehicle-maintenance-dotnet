@@ -167,3 +167,134 @@ DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
 
 ### Delete non-existing part (404)
 DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
+
+### ===== SERVICE RECORDS =====
+
+### Create service record (201) – BG123AB has mileage 125000
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG123AB",
+  "mechanicId": 1,
+  "date": "2026-12-01T10:00:00",
+  "mileage": 126500,
+  "description": "Regular service: oil and filters",
+  "items": [
+    { "partCode": "OIL-5W30", "quantity": 4 },
+    { "partCode": "FLT-OIL", "quantity": 1 },
+    { "partCode": "FLT-AIR", "quantity": 1 }
+  ]
+}
+
+### Create second service record (201)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "NS456CD",
+  "mechanicId": 2,
+  "date": "2026-12-05T09:30:00",
+  "mileage": 69000,
+  "description": "Front brakes replaced",
+  "items": [
+    { "partCode": "BRK-PAD-F", "quantity": 1 },
+    { "partCode": "BRK-DSC-F", "quantity": 2 }
+  ]
+}
+
+### Search all service records (200, TotalPrice calculated)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1
+
+### Search by vehicle and period (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?licensePlate=BG123AB&from=2026-12-01&to=2026-12-31
+
+### Search with To before From (400 - validation)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?from=2026-12-31&to=2026-12-01
+
+### Create invalid service record (400 - validation: no items, future date, mechanic)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG123AB",
+  "mechanicId": 0,
+  "date": "2030-01-01T10:00:00",
+  "mileage": 130000,
+  "description": "",
+  "items": []
+}
+
+### Create with duplicate part and zero quantity (400 - validation)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG123AB",
+  "mechanicId": 1,
+  "date": "2026-12-02T10:00:00",
+  "mileage": 127000,
+  "description": "Test",
+  "items": [
+    { "partCode": "FLT-OIL", "quantity": 1 },
+    { "partCode": "flt-oil", "quantity": 0 }
+  ]
+}
+
+### Create with non-existing parts (400 - business rule, lists both codes)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG123AB",
+  "mechanicId": 1,
+  "date": "2026-12-02T10:00:00",
+  "mileage": 127000,
+  "description": "Test",
+  "items": [
+    { "partCode": "NOPE-1", "quantity": 1 },
+    { "partCode": "NOPE-2", "quantity": 1 }
+  ]
+}
+
+### Create with lower mileage (400 - business rule)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG123AB",
+  "mechanicId": 1,
+  "date": "2026-12-02T10:00:00",
+  "mileage": 100,
+  "description": "Test",
+  "items": [
+    { "partCode": "FLT-OIL", "quantity": 1 }
+  ]
+}
+
+### Create with non-existing mechanic (400 - business rule)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "BG123AB",
+  "mechanicId": 99,
+  "date": "2026-12-02T10:00:00",
+  "mileage": 127000,
+  "description": "Test",
+  "items": [
+    { "partCode": "FLT-OIL", "quantity": 1 }
+  ]
+}
+
+### Delete vehicle that has service records (400 - business rule)
+DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
+
+### Delete part used in a service record (400 - business rule)
+DELETE {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
+
+### Get vehicle details again (200, ServiceCount = 1, LastServiceDate set, Mileage = 126500)
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
+
+### Delete non-existing service record (404)
+DELETE {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
