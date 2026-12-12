@@ -14,7 +14,9 @@ namespace Application.ServiceRecords
                 item.Part?.Name ?? string.Empty,
                 item.Quantity,
                 item.UnitPrice,
-                item.Quantity * item.UnitPrice);
+                item.Quantity * item.UnitPrice,
+                null,
+                null);
         }
     }
 

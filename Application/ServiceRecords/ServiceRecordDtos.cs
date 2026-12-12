@@ -24,9 +24,11 @@ namespace Application.ServiceRecords
       List<ServiceItemDto> Items);
 
     public record ServiceItemDto(
-        string PartCode,
-        string PartName,
-        int Quantity,
-        decimal UnitPrice,
-        decimal LineTotal);
+     string PartCode,
+     string PartName,
+     int Quantity,
+     decimal UnitPrice,
+     decimal LineTotal,
+     decimal? SupplierPrice,
+     bool? InStock);
 }

@@ -336,3 +336,13 @@ Content-Type: application/json
 
 ### Experiment service in search (200, BG789EF with high TotalPrice)
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?licensePlate=BG789EF
+
+
+### MAIN REQUEST: experiment service with 20 items (200, supplierPrice + inStock filled)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}
+
+### Smaller service record (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/1
+
+### Non-existing service record (404)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999

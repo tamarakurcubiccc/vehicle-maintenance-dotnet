@@ -1,6 +1,7 @@
 using Application.Vehicles.Commands;
 using FluentValidation;
 using Infrastructure;
+using Infrastructure.Suppliers;
 using RestWebApi.ErrorHandling;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,11 @@ builder.Services.AddMediatR(conf =>
 });
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateVehicleCommandValidator>();
+
+builder.Services.AddHttpClient<SupplierClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["SupplierApi:BaseUrl"]!);
+});
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

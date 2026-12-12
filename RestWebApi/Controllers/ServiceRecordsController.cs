@@ -30,7 +30,7 @@ namespace RestWebApi.Controllers
         public async Task<IActionResult> Create([FromBody] CreateServiceRecordCommand command)
         {
             var id = await sender.Send(command);
-            return Created($"/api/servicerecords/v1/{id}", new { id });
+            return CreatedAtAction(nameof(GetById), new { id }, new { id });
         }
 
         // DELETE api/servicerecords/v1/5
@@ -39,6 +39,13 @@ namespace RestWebApi.Controllers
         {
             await sender.Send(new DeleteServiceRecordCommand { Id = id });
             return NoContent();
+        }
+        // GET api/servicerecords/v1/3
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById([FromRoute] int id)
+        {
+            var serviceRecord = await sender.Send(new GetServiceRecordByIdQuery { Id = id });
+            return Ok(serviceRecord);
         }
     }
 }

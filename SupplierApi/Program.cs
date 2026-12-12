@@ -9,6 +9,12 @@ var app = builder.Build();
 
 app.UseStatusCodePages();
 
+app.Use(async (context, next) =>
+{
+    Console.WriteLine($"Supplier received: {context.Request.Method} {context.Request.Path}");
+    await next();
+});
+
 // POST /prices  – prices for many parts in one call
 app.MapPost("/prices", (PriceRequest request, PriceCatalog catalog) =>
 {
