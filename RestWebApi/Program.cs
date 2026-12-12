@@ -3,6 +3,7 @@ using FluentValidation;
 using Infrastructure;
 using Infrastructure.Suppliers;
 using RestWebApi.ErrorHandling;
+using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,21 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.Use(async (context, next) =>
+{
+    var stopwatch = Stopwatch.StartNew();
+
+    await next();
+
+    stopwatch.Stop();
+    var status = context.Response.StatusCode;
+    var prefix = status >= 400 ? "ERROR " : "";
+
+    Console.WriteLine(
+        $"{prefix}{context.Request.Method} {context.Request.Path}{context.Request.QueryString} " +
+        $"-> {status} in {stopwatch.ElapsedMilliseconds} ms");
+});
 
 
 app.UseExceptionHandler();

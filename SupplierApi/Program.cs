@@ -1,4 +1,5 @@
 using SupplierApi;
+using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,13 +8,18 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
-app.UseStatusCodePages();
-
 app.Use(async (context, next) =>
 {
-    Console.WriteLine($"Supplier received: {context.Request.Method} {context.Request.Path}");
+    var stopwatch = Stopwatch.StartNew();
     await next();
+    stopwatch.Stop();
+    Console.WriteLine(
+        $"Supplier: {context.Request.Method} {context.Request.Path} " +
+        $"-> {context.Response.StatusCode} in {stopwatch.ElapsedMilliseconds} ms");
 });
+
+app.UseStatusCodePages();
+
 
 // POST /prices  – prices for many parts in one call
 app.MapPost("/prices", (PriceRequest request, PriceCatalog catalog) =>

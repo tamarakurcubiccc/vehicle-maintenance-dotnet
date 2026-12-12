@@ -1,21 +1,21 @@
 @RestWebApi_HostAddress = http://localhost:5222
 @experimentServiceId = 3
 
- ### ===== VEHICLES =====
+### VEHICLES
 
 ### Search all vehicles (200)
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1
 
-### Search by make and min year (200, only matching)
+### Search by make and min year (200)
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1?make=toyota&minYear=2019
 
-### Get by license plate (200, ServiceCount = 0, LastServiceDate = null)
+### Get vehicle by license plate (200, with ServiceCount and LastServiceDate)
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
 
 ### Get non-existing vehicle (404)
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
 
-### Create vehicle (201 + Location header)
+### Create vehicle (201 + Location)
 POST {{RestWebApi_HostAddress}}/api/vehicles/v1
 Content-Type: application/json
 
@@ -27,7 +27,7 @@ Content-Type: application/json
   "mileage": 90000
 }
 
-### Create same vehicle again (400 - already exists)
+### Create existing vehicle (400 - business rule)
 POST {{RestWebApi_HostAddress}}/api/vehicles/v1
 Content-Type: application/json
 
@@ -39,7 +39,7 @@ Content-Type: application/json
   "mileage": 90000
 }
 
-### Create invalid vehicle (400 - validation errors for Make, ManufactureYear, Mileage)
+### Create invalid vehicle (400 - validation: Make, ManufactureYear, Mileage)
 POST {{RestWebApi_HostAddress}}/api/vehicles/v1
 Content-Type: application/json
 
@@ -87,25 +87,28 @@ Content-Type: application/json
 ### Delete vehicle (204)
 DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
 
+### Delete vehicle with service records (400 - business rule)
+DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
+
 ### Delete non-existing vehicle (404)
-DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
 
 
-  ### ===== PARTS =====
+### PARTS
 
 ### Search all parts (200)
 GET {{RestWebApi_HostAddress}}/api/parts/v1
 
-### Search by name and max price (200, only filters under 15)
+### Search by name and max price (200)
 GET {{RestWebApi_HostAddress}}/api/parts/v1?name=filter&maxPrice=15
 
-### Get by code (200)
+### Get part by code (200)
 GET {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
 
 ### Get non-existing part (404)
 GET {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
 
-### Create part (201 + Location header)
+### Create part (201 + Location)
 POST {{RestWebApi_HostAddress}}/api/parts/v1
 Content-Type: application/json
 
@@ -115,7 +118,7 @@ Content-Type: application/json
   "price": 210.00
 }
 
-### Create same part again (400 - already exists)
+### Create existing part (400 - business rule)
 POST {{RestWebApi_HostAddress}}/api/parts/v1
 Content-Type: application/json
 
@@ -125,7 +128,7 @@ Content-Type: application/json
   "price": 210.00
 }
 
-### Create invalid part (400 - validation errors for Name, Price)
+### Create invalid part (400 - validation: Name, Price)
 POST {{RestWebApi_HostAddress}}/api/parts/v1
 Content-Type: application/json
 
@@ -135,7 +138,7 @@ Content-Type: application/json
   "price": -3
 }
 
-### Create part with too many decimals (400 - Price precision)
+### Create part with too many decimals (400 - validation: Price precision)
 POST {{RestWebApi_HostAddress}}/api/parts/v1
 Content-Type: application/json
 
@@ -166,43 +169,22 @@ Content-Type: application/json
 ### Delete part (204)
 DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
 
+### Delete part used in a service record (400 - business rule)
+DELETE {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
+
 ### Delete non-existing part (404)
-DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
+DELETE {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
 
-### ===== SERVICE RECORDS =====
+### SERVICE RECORDS
 
-### Create service record (201) – BG123AB has mileage 125000
-POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
-Content-Type: application/json
+### MAIN REQUEST: service record details with supplier prices (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}
 
-{
-  "licensePlate": "BG123AB",
-  "mechanicId": 1,
-  "date": "2026-12-01T10:00:00",
-  "mileage": 126500,
-  "description": "Regular service: oil and filters",
-  "items": [
-    { "partCode": "OIL-5W30", "quantity": 4 },
-    { "partCode": "FLT-OIL", "quantity": 1 },
-    { "partCode": "FLT-AIR", "quantity": 1 }
-  ]
-}
+### Smaller service record details (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/1
 
-### Create second service record (201)
-POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
-Content-Type: application/json
-
-{
-  "licensePlate": "NS456CD",
-  "mechanicId": 2,
-  "date": "2026-12-05T09:30:00",
-  "mileage": 69000,
-  "description": "Front brakes replaced",
-  "items": [
-    { "partCode": "BRK-PAD-F", "quantity": 1 },
-    { "partCode": "BRK-DSC-F", "quantity": 2 }
-  ]
-}
+### Non-existing service record (404)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
 
 ### Search all service records (200, TotalPrice calculated)
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1
@@ -213,7 +195,22 @@ GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?licensePlate=BG123AB&from=2
 ### Search with To before From (400 - validation)
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?from=2026-12-31&to=2026-12-01
 
-### Create invalid service record (400 - validation: no items, future date, mechanic)
+### Create service record (201 + Location) – increase mileage if run again
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Content-Type: application/json
+
+{
+  "licensePlate": "KG321GH",
+  "mechanicId": 1,
+  "date": "2026-12-11T10:00:00",
+  "mileage": 42000,
+  "description": "Battery replaced",
+  "items": [
+    { "partCode": "BAT-60AH", "quantity": 1 }
+  ]
+}
+
+### Create invalid service record (400 - validation: mechanic, future date, no items)
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
 Content-Type: application/json
 
@@ -288,61 +285,5 @@ Content-Type: application/json
   ]
 }
 
-### Delete vehicle that has service records (400 - business rule)
-DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
-
-### Delete part used in a service record (400 - business rule)
-DELETE {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
-
-### Get vehicle details again (200, ServiceCount = 1, LastServiceDate set, Mileage = 126500)
-GET {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
-
 ### Delete non-existing service record (404)
 DELETE {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
-
-### Experiment: service record with 20 items (201) – remember the returned id
-POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
-Content-Type: application/json
-
-{
-  "licensePlate": "BG789EF",
-  "mechanicId": 3,
-  "date": "2026-12-10T08:00:00",
-  "mileage": 211500,
-  "description": "Major service (tracing experiment data)",
-  "items": [
-    { "partCode": "OIL-5W30", "quantity": 5 },
-    { "partCode": "FLT-OIL", "quantity": 1 },
-    { "partCode": "FLT-AIR", "quantity": 1 },
-    { "partCode": "FLT-CAB", "quantity": 1 },
-    { "partCode": "FLT-FUEL", "quantity": 1 },
-    { "partCode": "BRK-PAD-F", "quantity": 1 },
-    { "partCode": "BRK-PAD-R", "quantity": 1 },
-    { "partCode": "BRK-DSC-F", "quantity": 2 },
-    { "partCode": "SPK-PLG", "quantity": 4 },
-    { "partCode": "WPR-BLD", "quantity": 2 },
-    { "partCode": "BLT-TIM", "quantity": 1 },
-    { "partCode": "CLT-FLD", "quantity": 3 },
-    { "partCode": "BRK-FLD", "quantity": 1 },
-    { "partCode": "THR-STAT", "quantity": 1 },
-    { "partCode": "WTR-PMP", "quantity": 1 },
-    { "partCode": "BLT-AUX", "quantity": 1 },
-    { "partCode": "BLB-H7", "quantity": 2 },
-    { "partCode": "SHK-FRT", "quantity": 2 },
-    { "partCode": "ARM-CTL", "quantity": 1 },
-    { "partCode": "BRG-WHL", "quantity": 1 }
-  ]
-}
-
-### Experiment service in search (200, BG789EF with high TotalPrice)
-GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?licensePlate=BG789EF
-
-
-### MAIN REQUEST: experiment service with 20 items (200, supplierPrice + inStock filled)
-GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}
-
-### Smaller service record (200)
-GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/1
-
-### Non-existing service record (404)
-GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
