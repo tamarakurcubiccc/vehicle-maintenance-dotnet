@@ -1,9 +1,10 @@
 ﻿using Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace Infrastructure
 {
-    public class MaintenanceContext : DbContext
+    public class MaintenanceContext : IdentityDbContext<ApplicationUser>
     {
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<Part> Parts { get; set; }
@@ -21,6 +22,9 @@ namespace Infrastructure
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
+            base.OnModelCreating(modelBuilder);
+
             // Vehicle
             modelBuilder.Entity<Vehicle>().HasKey(v => v.LicensePlate);
             modelBuilder.Entity<Vehicle>().Property(v => v.LicensePlate).HasMaxLength(10);
@@ -75,6 +79,13 @@ namespace Infrastructure
 
                     mb.Property(si => si.UnitPrice).HasPrecision(10, 2);
                 });
+
+            // ApplicationUser (optional 1:1 with Mechanic)
+            modelBuilder.Entity<ApplicationUser>()
+                .HasOne(u => u.Mechanic)
+                .WithOne()
+                .HasForeignKey<ApplicationUser>(u => u.MechanicId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Seed data
             modelBuilder.Entity<Vehicle>().HasData(
