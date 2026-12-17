@@ -4,7 +4,12 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>dc51c97e-e3ca-481b-890d-ae9d462692b3</UserSecretsId>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="http-client.env.json.user" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />

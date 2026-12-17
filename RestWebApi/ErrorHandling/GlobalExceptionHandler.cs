@@ -27,6 +27,17 @@ namespace RestWebApi.ErrorHandling
                 ).ExecuteAsync(httpContext);
                 return true;
             }
+
+            if (exception is AuthException auth)
+            {
+                await Results.Problem(
+                    title: "Unauthorized",
+                    detail: auth.Message,
+                    statusCode: StatusCodes.Status401Unauthorized
+                ).ExecuteAsync(httpContext);
+                return true;
+            }
+
             if (exception is ValidationException validationException)
             {
                 var errors=validationException.Errors

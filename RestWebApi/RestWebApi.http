@@ -1,22 +1,129 @@
 @RestWebApi_HostAddress = http://localhost:5222
 @experimentServiceId = 3
 
-### VEHICLES
+# ----- Auth -----
 
-### Search all vehicles (200)
+### Login admin
+# @name loginAdmin
+POST {{RestWebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### Login mechanic
+# @name loginMechanic
+POST {{RestWebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{mechanicEmail}}",
+  "password": "{{mechanicPassword}}"
+}
+
+### Wrong password – 401
+POST {{RestWebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "Wrong123!"
+}
+
+### No token – 401
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1
 
-### Search by make and min year (200)
+### Mechanic reads vehicles – 200
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1
+Authorization: Bearer {{loginMechanic.response.body.$.token}}
+
+### Mechanic deletes vehicle – 403
+DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/KG321GH
+Authorization: Bearer {{loginMechanic.response.body.$.token}}
+
+### Mechanic creates service record – 201 (mechanicId from token)
+POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginMechanic.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "licensePlate": "KG321GH",
+  "mechanicId": 2,
+  "date": "2026-12-16T10:00:00",
+  "mileage": 43000,
+  "description": "Wiper blades replaced",
+  "items": [
+    { "partCode": "WPR-BLD", "quantity": 2 }
+  ]
+}
+
+### Register mechanic 3, weak password – 400
+POST {{RestWebApi_HostAddress}}/api/auth/register
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "email": "nikola.ilic@example.com",
+  "password": "123",
+  "mechanicId": 3
+}
+
+### Register mechanic 3 – 201
+POST {{RestWebApi_HostAddress}}/api/auth/register
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "email": "nikola.ilic@example.com",
+  "password": "Nikola123!",
+  "mechanicId": 3
+}
+
+### Register mechanic 3 again – 400
+POST {{RestWebApi_HostAddress}}/api/auth/register
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "email": "nikola2@example.com",
+  "password": "Nikola123!",
+  "mechanicId": 3
+}
+
+### Mechanic registers account – 403
+POST {{RestWebApi_HostAddress}}/api/auth/register
+Authorization: Bearer {{loginMechanic.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "email": "someone@example.com",
+  "password": "Someone123!",
+  "mechanicId": 3
+}
+
+# ----- Vehicles -----
+
+### Search all – 200
+GET {{RestWebApi_HostAddress}}/api/vehicles/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Search by make and year – 200
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1?make=toyota&minYear=2019
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Get vehicle by license plate (200, with ServiceCount and LastServiceDate)
+### Get by plate – 200
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Get non-existing vehicle (404)
+### Get non-existing – 404
 GET {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Create vehicle (201 + Location)
+### Create – 201
 POST {{RestWebApi_HostAddress}}/api/vehicles/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -27,8 +134,9 @@ Content-Type: application/json
   "mileage": 90000
 }
 
-### Create existing vehicle (400 - business rule)
+### Create existing – 400
 POST {{RestWebApi_HostAddress}}/api/vehicles/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -39,8 +147,9 @@ Content-Type: application/json
   "mileage": 90000
 }
 
-### Create invalid vehicle (400 - validation: Make, ManufactureYear, Mileage)
+### Create invalid – 400
 POST {{RestWebApi_HostAddress}}/api/vehicles/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -51,8 +160,9 @@ Content-Type: application/json
   "mileage": -5
 }
 
-### Update vehicle (204)
+### Update – 204
 PUT {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -62,8 +172,9 @@ Content-Type: application/json
   "mileage": 95000
 }
 
-### Update with lower mileage (400 - business rule)
+### Update with lower mileage – 400
 PUT {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -73,8 +184,9 @@ Content-Type: application/json
   "mileage": 1000
 }
 
-### Update non-existing vehicle (404)
+### Update non-existing – 404
 PUT {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -84,32 +196,39 @@ Content-Type: application/json
   "mileage": 1000
 }
 
-### Delete vehicle (204)
+### Delete – 204
 DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG555ZZ
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Delete vehicle with service records (400 - business rule)
+### Delete with service records – 400
 DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/BG123AB
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Delete non-existing vehicle (404)
+### Delete non-existing – 404
 DELETE {{RestWebApi_HostAddress}}/api/vehicles/v1/XX999XX
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
+# ----- Parts -----
 
-### PARTS
-
-### Search all parts (200)
+### Search all – 200
 GET {{RestWebApi_HostAddress}}/api/parts/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Search by name and max price (200)
+### Search by name and price – 200
 GET {{RestWebApi_HostAddress}}/api/parts/v1?name=filter&maxPrice=15
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Get part by code (200)
+### Get by code – 200
 GET {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Get non-existing part (404)
+### Get non-existing – 404
 GET {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Create part (201 + Location)
+### Create – 201
 POST {{RestWebApi_HostAddress}}/api/parts/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -118,8 +237,9 @@ Content-Type: application/json
   "price": 210.00
 }
 
-### Create existing part (400 - business rule)
+### Create existing – 400
 POST {{RestWebApi_HostAddress}}/api/parts/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -128,8 +248,9 @@ Content-Type: application/json
   "price": 210.00
 }
 
-### Create invalid part (400 - validation: Name, Price)
+### Create invalid – 400
 POST {{RestWebApi_HostAddress}}/api/parts/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -138,8 +259,9 @@ Content-Type: application/json
   "price": -3
 }
 
-### Create part with too many decimals (400 - validation: Price precision)
+### Create with too many decimals – 400
 POST {{RestWebApi_HostAddress}}/api/parts/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -148,8 +270,9 @@ Content-Type: application/json
   "price": 12.555
 }
 
-### Update part (204)
+### Update – 204
 PUT {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -157,8 +280,9 @@ Content-Type: application/json
   "price": 225.50
 }
 
-### Update non-existing part (404)
+### Update non-existing – 404
 PUT {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -166,52 +290,63 @@ Content-Type: application/json
   "price": 10
 }
 
-### Delete part (204)
+### Delete – 204
 DELETE {{RestWebApi_HostAddress}}/api/parts/v1/CLT-KIT
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Delete part used in a service record (400 - business rule)
+### Delete part in use – 400
 DELETE {{RestWebApi_HostAddress}}/api/parts/v1/FLT-OIL
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Delete non-existing part (404)
+### Delete non-existing – 404
 DELETE {{RestWebApi_HostAddress}}/api/parts/v1/NOPE-123
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### SERVICE RECORDS
+# ----- Service records -----
 
-### MAIN REQUEST: service record details with supplier prices (200)
+### Main request – 200
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Smaller service record details (200)
+### Get by id – 200
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Non-existing service record (404)
+### Get non-existing – 404
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Search all service records (200, TotalPrice calculated)
+### Search all – 200
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Search by vehicle and period (200)
+### Search by vehicle and period – 200
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?licensePlate=BG123AB&from=2026-12-01&to=2026-12-31
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Search with To before From (400 - validation)
+### Search with To before From – 400
 GET {{RestWebApi_HostAddress}}/api/servicerecords/v1?from=2026-12-31&to=2026-12-01
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 
-### Create service record (201 + Location) – increase mileage if run again
+### Create (admin) – 201
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
   "licensePlate": "KG321GH",
   "mechanicId": 1,
   "date": "2026-12-11T10:00:00",
-  "mileage": 42000,
+  "mileage": 44000,
   "description": "Battery replaced",
   "items": [
     { "partCode": "BAT-60AH", "quantity": 1 }
   ]
 }
 
-### Create invalid service record (400 - validation: mechanic, future date, no items)
+### Create invalid – 400
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -223,8 +358,9 @@ Content-Type: application/json
   "items": []
 }
 
-### Create with duplicate part and zero quantity (400 - validation)
+### Create with duplicate part – 400
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -239,8 +375,9 @@ Content-Type: application/json
   ]
 }
 
-### Create with non-existing parts (400 - business rule, lists both codes)
+### Create with non-existing parts – 400
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -255,8 +392,9 @@ Content-Type: application/json
   ]
 }
 
-### Create with lower mileage (400 - business rule)
+### Create with lower mileage – 400
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -270,8 +408,9 @@ Content-Type: application/json
   ]
 }
 
-### Create with non-existing mechanic (400 - business rule)
+### Create with non-existing mechanic – 400
 POST {{RestWebApi_HostAddress}}/api/servicerecords/v1
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
 Content-Type: application/json
 
 {
@@ -285,5 +424,10 @@ Content-Type: application/json
   ]
 }
 
-### Delete non-existing service record (404)
+### Mechanic deletes service record – 403
 DELETE {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
+Authorization: Bearer {{loginMechanic.response.body.$.token}}
+
+### Delete non-existing – 404
+DELETE {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
