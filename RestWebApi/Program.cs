@@ -78,20 +78,24 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 //  OpenTelemetry: traces and metrics 
-builder.Services.AddOpenTelemetry()
-    .ConfigureResource(resource => resource.AddService("VehicleMaintenance.Api"))
-    .WithTracing(tracing => tracing
-     .SetSampler(new AlwaysOnSampler())
-    .AddSource(ApplicationTelemetry.SourceName)
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddEntityFrameworkCoreInstrumentation()
-        .AddOtlpExporter())
-    .WithMetrics(metrics => metrics
-        .AddAspNetCoreInstrumentation()
-        .AddHttpClientInstrumentation()
-        .AddRuntimeInstrumentation()
-        .AddOtlpExporter());
+
+if (builder.Configuration.GetValue("Telemetry:Enabled", true))
+{
+    builder.Services.AddOpenTelemetry()
+        .ConfigureResource(resource => resource.AddService("VehicleMaintenance.Api"))
+        .WithTracing(tracing => tracing
+            .SetSampler(new AlwaysOnSampler())
+            .AddSource(ApplicationTelemetry.SourceName)
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddEntityFrameworkCoreInstrumentation()
+            .AddOtlpExporter())
+        .WithMetrics(metrics => metrics
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddRuntimeInstrumentation()
+            .AddOtlpExporter());
+}
 
 var app = builder.Build();
 

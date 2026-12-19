@@ -1,6 +1,9 @@
-﻿using Domain;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Logging;
+using Domain;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Infrastructure
 {
@@ -16,8 +19,9 @@ namespace Infrastructure
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(@"Data Source=(localdb)\mssqllocaldb; Initial Catalog=VehicleMaintenance; Integrated Security=True;")
-                .LogTo(Console.WriteLine)
-                .EnableSensitiveDataLogging();
+                .LogTo(Console.WriteLine, [RelationalEventId.CommandExecuted], LogLevel.Information);
+
+
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
