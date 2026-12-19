@@ -1,3 +1,5 @@
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using SupplierApi;
 using System.Diagnostics;
 
@@ -5,6 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<PriceCatalog>();
 builder.Services.AddProblemDetails();
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService("SupplierApi"))
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddOtlpExporter());
 
 var app = builder.Build();
 
