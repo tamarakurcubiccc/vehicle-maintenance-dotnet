@@ -2,9 +2,6 @@
 using FluentValidation;
 using Infrastructure;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
 
 namespace Application.ServiceRecords.Queries
@@ -16,6 +13,7 @@ namespace Application.ServiceRecords.Queries
         public DateTime? From { get; set; }
         public DateTime? To { get; set; }
     }
+
     public class SearchServiceRecordsQueryValidator : AbstractValidator<SearchServiceRecordsQuery>
     {
         public SearchServiceRecordsQueryValidator()
@@ -26,21 +24,18 @@ namespace Application.ServiceRecords.Queries
                 .WithMessage("'To' date must be after 'From' date.");
         }
     }
+
     public class SearchServiceRecordsQueryHandler : IRequestHandler<SearchServiceRecordsQuery, List<ServiceRecordListItemDto>>
     {
         private readonly MaintenanceContext context;
-        private readonly IValidator<SearchServiceRecordsQuery> validator;
 
-        public SearchServiceRecordsQueryHandler(MaintenanceContext context, IValidator<SearchServiceRecordsQuery> validator)
+        public SearchServiceRecordsQueryHandler(MaintenanceContext context)
         {
             this.context = context;
-            this.validator = validator;
         }
 
         public async Task<List<ServiceRecordListItemDto>> Handle(SearchServiceRecordsQuery request, CancellationToken cancellationToken)
         {
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
             IQueryable<ServiceRecord> query = context.ServiceRecords;
 
             if (!string.IsNullOrWhiteSpace(request.LicensePlate))

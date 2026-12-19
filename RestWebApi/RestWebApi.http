@@ -431,3 +431,12 @@ Authorization: Bearer {{loginMechanic.response.body.$.token}}
 ### Delete non-existing – 404
 DELETE {{RestWebApi_HostAddress}}/api/servicerecords/v1/9999
 Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+  ### Login with empty email (400 - validation)
+POST {{RestWebApi_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}

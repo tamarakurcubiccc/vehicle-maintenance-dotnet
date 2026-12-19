@@ -20,18 +20,14 @@ namespace Application.Parts.Commands
     public class UpdatePartCommandHandler : IRequestHandler<UpdatePartCommand>
     {
         private readonly MaintenanceContext context;
-        private readonly IValidator<UpdatePartCommand> validator;
 
-        public UpdatePartCommandHandler(MaintenanceContext context, IValidator<UpdatePartCommand> validator)
+        public UpdatePartCommandHandler(MaintenanceContext context)
         {
             this.context = context;
-            this.validator = validator;
         }
 
         public async Task Handle(UpdatePartCommand request, CancellationToken cancellationToken)
         {
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
             var part = await context.Parts.FindAsync([request.Code], cancellationToken);
             if (part == null)
             {

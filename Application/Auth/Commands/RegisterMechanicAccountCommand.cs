@@ -36,20 +36,16 @@ namespace Application.Auth.Commands
     {
         private readonly MaintenanceContext context;
         private readonly UserManager<ApplicationUser> userManager;
-        private readonly IValidator<RegisterMechanicAccountCommand> validator;
 
         public RegisterMechanicAccountCommandHandler(MaintenanceContext context,
-            UserManager<ApplicationUser> userManager, IValidator<RegisterMechanicAccountCommand> validator)
+            UserManager<ApplicationUser> userManager)
         {
             this.context = context;
             this.userManager = userManager;
-            this.validator = validator;
         }
 
         public async Task<string> Handle(RegisterMechanicAccountCommand request, CancellationToken cancellationToken)
         {
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
             bool mechanicExists = await context.Mechanics
                 .AnyAsync(m => m.Id == request.MechanicId, cancellationToken);
             if (!mechanicExists)

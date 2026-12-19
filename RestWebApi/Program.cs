@@ -1,7 +1,6 @@
+
+using Application.Behaviors;
 using Application.Telemetry;
-using OpenTelemetry.Metrics;
-using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
 using Application.Vehicles.Commands;
 using Domain;
 using FluentValidation;
@@ -11,21 +10,26 @@ using Infrastructure.Suppliers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using RestWebApi.ErrorHandling;
 using RestWebApi.Identity;
 using System.Diagnostics;
 using System.Text;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // database, CQRS, validation
 builder.Services.AddDbContext<MaintenanceContext>();
-
 builder.Services.AddMediatR(conf =>
 {
     conf.RegisterServicesFromAssemblyContaining<CreateVehicleCommand>();
+    conf.AddOpenBehavior(typeof(TracingBehavior<,>));
+    conf.AddOpenBehavior(typeof(ValidationBehavior<,>));
+    conf.AddOpenBehavior(typeof(HandlerTracingBehavior<,>));
 });
-
 builder.Services.AddValidatorsFromAssemblyContaining<CreateVehicleCommandValidator>();
 
 // external supplier 

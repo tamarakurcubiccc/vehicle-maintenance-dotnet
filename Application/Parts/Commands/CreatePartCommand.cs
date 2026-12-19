@@ -21,18 +21,14 @@ namespace Application.Parts.Commands
     public class CreatePartCommandHandler : IRequestHandler<CreatePartCommand, string>
     {
         private readonly MaintenanceContext context;
-        private readonly IValidator<CreatePartCommand> validator;
 
-        public CreatePartCommandHandler(MaintenanceContext context, IValidator<CreatePartCommand> validator)
+        public CreatePartCommandHandler(MaintenanceContext context)
         {
             this.context = context;
-            this.validator = validator;
         }
 
         public async Task<string> Handle(CreatePartCommand request, CancellationToken cancellationToken)
         {
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
             bool exists = await context.Parts
                 .AnyAsync(p => p.Code == request.Code, cancellationToken);
             if (exists)

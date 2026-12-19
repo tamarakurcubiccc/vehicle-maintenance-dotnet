@@ -20,18 +20,14 @@ namespace Application.Vehicles.Commands
     public class UpdateVehicleCommandHandler : IRequestHandler<UpdateVehicleCommand>
     {
         private readonly MaintenanceContext context;
-        private readonly IValidator<UpdateVehicleCommand> validator;
 
-        public UpdateVehicleCommandHandler(MaintenanceContext context, IValidator<UpdateVehicleCommand> validator)
+        public UpdateVehicleCommandHandler(MaintenanceContext context)
         {
             this.context = context;
-            this.validator = validator;
         }
 
         public async Task Handle(UpdateVehicleCommand request, CancellationToken cancellationToken)
         {
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
             var vehicle = await context.Vehicles.FindAsync([request.LicensePlate], cancellationToken);
             if (vehicle == null)
             {

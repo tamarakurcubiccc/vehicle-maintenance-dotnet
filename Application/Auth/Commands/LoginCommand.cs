@@ -30,20 +30,15 @@ namespace Application.Auth.Commands
     {
         private readonly UserManager<ApplicationUser> userManager;
         private readonly IJwtService jwtService;
-        private readonly IValidator<LoginCommand> validator;
 
-        public LoginCommandHandler(UserManager<ApplicationUser> userManager, IJwtService jwtService,
-            IValidator<LoginCommand> validator)
+        public LoginCommandHandler(UserManager<ApplicationUser> userManager, IJwtService jwtService)
         {
             this.userManager = userManager;
             this.jwtService = jwtService;
-            this.validator = validator;
         }
 
         public async Task<string> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
-            await validator.ValidateAndThrowAsync(request, cancellationToken);
-
             var user = await userManager.FindByEmailAsync(request.Email);
             if (user == null || !await userManager.CheckPasswordAsync(user, request.Password))
             {
