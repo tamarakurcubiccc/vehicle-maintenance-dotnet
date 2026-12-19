@@ -38,6 +38,9 @@ builder.Services.AddHttpClient<SupplierClient>(client =>
     client.BaseAddress = new Uri(
         builder.Configuration["SupplierApi:BaseUrl"]
         ?? throw new InvalidOperationException("SupplierApi:BaseUrl is missing in appsettings.json."));
+
+    // do not wait for a slow supplier longer than 5 seconds
+    client.Timeout = TimeSpan.FromSeconds(5);
 });
 
 //Identity

@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<PriceCatalog>();
 builder.Services.AddProblemDetails();
+
 builder.Services.AddOpenTelemetry()
     .ConfigureResource(resource => resource.AddService("SupplierApi"))
     .WithTracing(tracing => tracing
@@ -15,6 +16,7 @@ builder.Services.AddOpenTelemetry()
 
 var app = builder.Build();
 
+// request timing
 app.Use(async (context, next) =>
 {
     var stopwatch = Stopwatch.StartNew();
@@ -27,9 +29,8 @@ app.Use(async (context, next) =>
 
 app.UseStatusCodePages();
 
-
-// POST /prices  – prices for many parts in one call
-app.MapPost("/prices", (PriceRequest request, PriceCatalog catalog) =>
+// POST /prices?delayMs=800 – prices for many parts in one call
+app.MapPost("/prices", async (PriceRequest request, int? delayMs, PriceCatalog catalog) =>
 {
     if (request.Codes == null || request.Codes.Count == 0)
     {
@@ -39,13 +40,25 @@ app.MapPost("/prices", (PriceRequest request, PriceCatalog catalog) =>
             statusCode: StatusCodes.Status400BadRequest);
     }
 
+    // simulated slow supplier (experiment only)
+    if (delayMs > 0)
+    {
+        await Task.Delay(delayMs.Value);
+    }
+
     var result = catalog.GetMany(request.Codes);
     return Results.Ok(result);
 });
 
-// GET /prices/{code}  – price for one part
-app.MapGet("/prices/{code}", (string code, PriceCatalog catalog) =>
+// GET /prices/{code}?delayMs=800 – price for one part
+app.MapGet("/prices/{code}", async (string code, int? delayMs, PriceCatalog catalog) =>
 {
+    // simulated slow supplier (experiment only)
+    if (delayMs > 0)
+    {
+        await Task.Delay(delayMs.Value);
+    }
+
     var price = catalog.Get(code);
     if (price == null)
     {

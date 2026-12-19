@@ -440,3 +440,38 @@ Content-Type: application/json
   "email": "",
   "password": ""
 }
+
+# ----- EXPERIMENT – service record with 20 items  -----
+
+
+### Default (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=default
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### N+1 queries (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=n-plus-one
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### N+1 queries – fixed (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=n-plus-one-fixed
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Slow dependency (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=slow-dependency
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Slow dependency – fixed (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=slow-dependency-fixed
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Redundant query (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=redundant-query
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Redundant query – fixed (200)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=redundant-query-fixed
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Unknown variant (400)
+GET {{RestWebApi_HostAddress}}/api/servicerecords/v1/{{experimentServiceId}}?variant=abc
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
