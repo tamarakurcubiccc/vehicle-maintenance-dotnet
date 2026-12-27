@@ -1,4 +1,5 @@
 ﻿using Application.Exceptions;
+using Application.Telemetry;
 using FluentValidation;
 using Infrastructure;
 using Infrastructure.Suppliers;
@@ -59,23 +60,32 @@ namespace Application.ServiceRecords.Queries
             // variant is visible as a tag on the Handler span
             Activity.Current?.SetTag("experiment.variant", request.Variant);
 
-            // 1. database
-            var serviceRecord = request.Variant switch
+            // 1. database – own span, SQL spans become its children
+            ServiceRecordDetailsDto serviceRecord;
+            using (var loadActivity = ApplicationTelemetry.Source.StartActivity("Load service record"))
             {
-                ExperimentVariants.NPlusOne => await LoadWithNPlusOneAsync(request.Id, cancellationToken),
-                ExperimentVariants.RedundantQuery => await LoadWithRedundantQueryAsync(request.Id, cancellationToken),
-                _ => await LoadAsync(request.Id, cancellationToken)
-            };
+                serviceRecord = request.Variant switch
+                {
+                    ExperimentVariants.NPlusOne => await LoadWithNPlusOneAsync(request.Id, cancellationToken),
+                    ExperimentVariants.RedundantQuery => await LoadWithRedundantQueryAsync(request.Id, cancellationToken),
+                    _ => await LoadAsync(request.Id, cancellationToken)
+                };
+                loadActivity?.SetTag("service.items.count", serviceRecord.Items.Count);
+            }
 
-            // 2. supplier
-            var items = request.Variant switch
+            // 2. supplier – own span, HTTP spans become its children
+            List<ServiceItemDto> items;
+            using (ApplicationTelemetry.Source.StartActivity("Add supplier prices"))
             {
-                ExperimentVariants.SlowDependency =>
-                    await AddSupplierPricesOneByOneAsync(serviceRecord.Items, ExperimentVariants.SupplierDelayMs, cancellationToken),
-                ExperimentVariants.SlowDependencyFixed =>
-                    await AddSupplierPricesAsync(serviceRecord.Items, ExperimentVariants.SupplierDelayMs, cancellationToken),
-                _ => await AddSupplierPricesAsync(serviceRecord.Items, 0, cancellationToken)
-            };
+                items = request.Variant switch
+                {
+                    ExperimentVariants.SlowDependency =>
+                        await AddSupplierPricesOneByOneAsync(serviceRecord.Items, ExperimentVariants.SupplierDelayMs, cancellationToken),
+                    ExperimentVariants.SlowDependencyFixed =>
+                        await AddSupplierPricesAsync(serviceRecord.Items, ExperimentVariants.SupplierDelayMs, cancellationToken),
+                    _ => await AddSupplierPricesAsync(serviceRecord.Items, 0, cancellationToken)
+                };
+            }
 
             return serviceRecord with { Items = items };
         }

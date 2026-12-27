@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Domain;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Infrastructure
 {
